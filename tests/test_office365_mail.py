@@ -1,4 +1,4 @@
-from office365_mail import Mailbox, as_list, embed_local_images, looks_like_html
+from office365_mail import Mailbox, as_list, embed_local_images, looks_like_html, notification_html
 from office365_mail.mailbox import build_filter
 
 
@@ -82,3 +82,7 @@ def test_send_builds_html_message_with_attachments(tmp_path):
     assert msg.sent and msg.to == ["a@x.com"] and msg.cc == ["c@x.com"]
     assert msg.body_type == "HTML" and len(msg.attachments) == 1
 
+
+def test_notification_html_escapes_details():
+    html = notification_html("Cierre diario", "Terminó", "error", details={"Filas": "<script>"})
+    assert "Proceso con errores" in html and "&lt;script&gt;" in html and "<script>" not in html
